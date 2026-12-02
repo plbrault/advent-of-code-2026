@@ -12,4 +12,7 @@ sorted_thing_counts = {
 sorted_thing_ids = [thing_id for thing_id in sorted_thing_counts.keys()]
 
 result_part_1 = sorted_thing_ids[0] * sorted_thing_ids[1] * sorted_thing_ids[2]
+result_part_2 = sorted_thing_ids[-1] * sorted_thing_ids[-2] * sorted_thing_ids[-3]
+
 print('Result (part 1):', result_part_1)
+print('Result (part 2):', result_part_2)
