@@ -19,7 +19,7 @@ def find_trees(row_id):
             tree_coords.append((row_id, col_id))
     return tree_coords
 
-def check_for_square_part_1(top_left_coord, top_right_coord):
+def check_for_aligned_square(top_left_coord, top_right_coord):
     side = top_right_coord[1] - top_left_coord[1]
     bottom_left_coord = (top_left_coord[0] + side, top_left_coord[1])
     bottom_right_coord = (top_right_coord[0] + side, top_right_coord[1])
@@ -40,7 +40,7 @@ for row_id in MAP.keys():
     trees_on_row = find_trees(row_id)
     for left_tree_id, left_tree in enumerate(trees_on_row):
         for right_tree_id, right_tree in enumerate(trees_on_row[left_tree_id + 1:]):
-            if check_for_square_part_1(left_tree, right_tree):
+            if check_for_aligned_square(left_tree, right_tree):
                 aligned_square_count += 1
 
 print('Result (part 1):', aligned_square_count)
@@ -55,7 +55,7 @@ def compute_unaligned_tree_lines():
                     lines.append([first_tree, second_tree])
     return lines
 
-def check_for_square_part_2(tree_line):
+def check_for_unaligned_square(tree_line):
     corner_1, corner_2 = tree_line
     row_diff = corner_2[0] - corner_1[0]
     col_diff = corner_2[1] - corner_1[1]
@@ -74,7 +74,7 @@ def check_for_square_part_2(tree_line):
 
 unaligned_square_count = 0
 for tree_line in compute_unaligned_tree_lines():
-    if check_for_square_part_2(tree_line):
+    if check_for_unaligned_square(tree_line):
         unaligned_square_count += 1
 
 total_square_count = aligned_square_count + unaligned_square_count
