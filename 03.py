@@ -52,15 +52,16 @@ def compute_unaligned_tree_lines():
         for first_tree_id, first_tree in enumerate(first_row):
             for second_row_id, second_row in enumerate(all_trees[first_row_id + 1:]):
                 for second_tree in second_row:
-                    lines.append([first_tree, second_tree])
+                    if second_tree[1] > first_tree[1]:
+                        lines.append([first_tree, second_tree])
     return lines
 
 def check_for_unaligned_square(tree_line):
     corner_1, corner_2 = tree_line
     row_diff = corner_2[0] - corner_1[0]
     col_diff = corner_2[1] - corner_1[1]
-    corner_3 = corner_1[0] + col_diff, corner_1[1] + row_diff
-    corner_4 = corner_2[0] + col_diff, corner_2[1] + row_diff
+    corner_3 = corner_1[0] - col_diff, corner_1[1] + row_diff
+    corner_4 = corner_2[0] - col_diff, corner_2[1] + row_diff
     if (
         corner_3[0] in MAP
         and corner_4[0] in MAP
