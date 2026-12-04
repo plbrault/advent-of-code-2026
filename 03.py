@@ -68,6 +68,7 @@ def check_for_square_part_2(tree_line):
         and corner_4[0] in MAP
         and corner_3[1] in MAP[corner_3[0]]
         and corner_4[1] in MAP[corner_4[0]]
+        and corner_4[1] > corner_3[1]
     ):
         return MAP[corner_3[0]][corner_3[1]] == TREE and MAP[corner_4[0]][corner_4[1]] == TREE
     else:
@@ -77,7 +78,5 @@ square_count = 0
 for tree_line in compute_tree_lines():
     if check_for_square_part_2(tree_line):
         square_count += 1
-square_count /= 2
-square_count = int(square_count)
 
 print('Result (part 2):', square_count)
