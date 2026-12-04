@@ -3,8 +3,6 @@ from math import ceil
 import re
 import time
 
-start_time = time.time()
-
 def parse_barcodes():
     with open('input.txt', 'r') as input_file:
         return [row.strip('\n') for row in input_file]
@@ -35,15 +33,24 @@ def compute_all_possible_barcodes():
     barcodes_with_costs = sorted(barcodes_with_costs, key=lambda barcode : barcode[1])
     return barcodes_with_costs
 
-min_cost = 0
-candidates_with_costs = compute_all_possible_barcodes()
-for barcode in BARCODE_LIST:
-    barcode_pattern = re.compile(barcode.replace(WILDCARD, '.'))
-    for candidate, cost in candidates_with_costs:
-        if barcode_pattern.fullmatch(candidate):
-            min_cost += cost
-            break
+def solve_part1():
+    min_cost = 0
+    candidates_with_costs = compute_all_possible_barcodes()
+    for barcode in BARCODE_LIST:
+        barcode_pattern = re.compile(barcode.replace(WILDCARD, '.'))
+        for candidate, cost in candidates_with_costs:
+            if barcode_pattern.fullmatch(candidate):
+                min_cost += cost
+                break
+    return min_cost
 
-print('Solution (part 1):', min_cost)
+def solve_part2():
+    pass
 
+start_time = time.time()
+print('Solution (part 1):', solve_part1())
 print('Part 1 runtime:', round(time.time() - start_time, 2), 'seconds')
+
+start_time = time.time()
+print('Solution (part 2):', solve_part2())
+print('Part 2 runtime:', round(time.time() - start_time, 2), 'seconds')
