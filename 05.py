@@ -30,6 +30,9 @@ class Microwave():
     def press_button(self, button):
         self._buttons[button](button)
 
+    def reset(self):
+        self._number = 0
+
     def _append(self, val: str):
         self._number = int(str(self._number) + val)
 
@@ -46,7 +49,10 @@ class Microwave():
         self._number = int(oct(self._number)[2:])
 
     def _erase(self):
-        self._number = int(str(self._number)[:-1])
+        if self._number < 10:
+            self._number = 0
+        else:
+            self._number = int(str(self._number)[:-1])
 
     def _parse_buttons(self, button_str_list):
         append_pattern = re.compile("^\\[\\d\\]$")
@@ -74,3 +80,35 @@ def parse_microwave():
         return Microwave(button_str_list)
 
 microwave = parse_microwave()
+
+##############################
+######### PART 1 #############
+##############################
+
+reachable_numbers = set()
+
+# Find numbers reachable with a single button press
+for button in microwave.buttons:
+    microwave.reset()
+    microwave.press_button(button)
+    reachable_numbers.add(microwave.number)
+
+# Find numbers reachable with 2 button presses
+for button1 in microwave.buttons:
+    for button2 in microwave.buttons:
+        microwave.reset()
+        microwave.press_button(button1)
+        microwave.press_button(button2)
+        reachable_numbers.add(microwave.number)
+
+# Find numbers reachable with 3 button presses
+for button1 in microwave.buttons:
+    for button2 in microwave.buttons:
+        for button3 in microwave.buttons:
+            microwave.reset()
+            microwave.press_button(button1)
+            microwave.press_button(button2)
+            microwave.press_button(button3)
+            reachable_numbers.add(microwave.number)
+
+print('Solution (part 1):', sum(reachable_numbers))
