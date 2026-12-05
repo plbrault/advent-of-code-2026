@@ -45,11 +45,28 @@ def solve_part1():
     return min_cost
 
 def solve_part2():
-    pass
+    single_barcode = ''.join(BARCODE_LIST)
+    for candidate_length in range(1, len(single_barcode)):
+        candidate = single_barcode[:candidate_length]
+        candidate_rejected = False
+        for barcode_idx, val in enumerate(single_barcode[candidate_length:]):
+            candidate_idx = barcode_idx % candidate_length
+            if candidate[candidate_idx] == WILDCARD and val == WILDCARD:
+                continue
+            if candidate[candidate_idx] != WILDCARD and val == WILDCARD:
+                continue
+            if candidate[candidate_idx] == WILDCARD and val != WILDCARD:
+                candidate = candidate[:candidate_idx] + val + candidate[candidate_idx + 1:]
+                continue
+            if candidate[candidate_idx] != val:
+                candidate_rejected = True
+                break
+        if not candidate_rejected:
+            return len(candidate)
 
-start_time = time.time()
-print('Solution (part 1):', solve_part1())
-print('Part 1 runtime:', round(time.time() - start_time, 2), 'seconds')
+#start_time = time.time()
+#print('Solution (part 1):', solve_part1())
+#print('Part 1 runtime:', round(time.time() - start_time, 2), 'seconds')
 
 start_time = time.time()
 print('Solution (part 2):', solve_part2())
