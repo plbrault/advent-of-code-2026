@@ -2,8 +2,7 @@ from typing import Callable
 from enum import Enum, auto
 from math import floor
 import re
-
-import inspect
+import sys
 
 class Action(Enum):
     APPEND = auto()
@@ -16,8 +15,11 @@ class Action(Enum):
 class Microwave():
     def __init__(self, button_str_list):
         self._number = 0
+        self._previous_numbers = []
         self._buttons : dict[str, Callable] = {}
         self._parse_buttons(button_str_list)
+
+    MAX_NUMBER = 9999
 
     @property
     def number(self):
@@ -30,29 +32,40 @@ class Microwave():
     def press_button(self, button):
         self._buttons[button](button)
 
+    def undo(self):
+        if not self._previous_numbers:
+            raise Exception('No operation to undo.')
+        self._number = self._previous_numbers.pop()
+
     def reset(self):
         self._number = 0
+        self._previous_numbers = []
+
+    def _update_number(self, new_number):
+        self._previous_numbers.append(self.number)
+        if new_number <= self.MAX_NUMBER:
+            self._number = new_number
 
     def _append(self, val: str):
-        self._number = int(str(self._number) + val)
+        self._update_number(int(str(self.number) + val))
 
     def _multiply(self, multiplier: int):
-        self._number *= multiplier
+        self._update_number(self.number * multiplier)
 
     def _divide(self, divider: int):
-        self._number = floor(self._number / divider)
+        self._update_number(floor(self.number / divider))
 
     def _replace(self, old_value: str, new_value: str):
-        self._number = int(str(self._number).replace(old_value, new_value))
+        self._update_number(int(str(self._number).replace(old_value, new_value)))
 
     def _to_octal(self):
-        self._number = int(oct(self._number)[2:])
+        self._update_number(int(oct(self._number)[2:]))
 
     def _erase(self):
-        if self._number < 10:
-            self._number = 0
+        if self.number < 10:
+            self._update_number(0)
         else:
-            self._number = int(str(self._number)[:-1])
+            self._update_number(int(str(self._number)[:-1]))
 
     def _parse_buttons(self, button_str_list):
         append_pattern = re.compile("^\\[\\d\\]$")
@@ -112,3 +125,27 @@ for button1 in microwave.buttons:
             reachable_numbers.add(microwave.number)
 
 print('Solution (part 1):', sum(reachable_numbers))
+microwave.reset()
+
+##############################
+######### PART 2 #############
+##############################
+
+MAX = 9999
+reachable_numbers = set()
+
+sys.setrecursionlimit(5000)
+
+def find_numbers_reachable_from_current():
+    if microwave.number in reachable_numbers:
+        microwave.undo()
+        return
+    reachable_numbers.add(microwave.number)
+    for button in microwave.buttons:
+        microwave.press_button(button)
+        find_numbers_reachable_from_current()
+    if microwave.number > 0:
+        microwave.undo()
+
+find_numbers_reachable_from_current()
+print('Solution (part 2):', sum(reachable_numbers))
