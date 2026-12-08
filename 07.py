@@ -65,8 +65,8 @@ def find_x(instructions):
         if instruction_type == InstructionType.IS_AT:
             x, y = instruction[1]
 
-            var_x = Int(location + '_x')
-            var_y = Int(location + '_y')
+            var_x = Real(location + '_x')
+            var_y = Real(location + '_y')
 
             solver.add(var_x == x)
             solver.add(var_y == y)
@@ -74,22 +74,22 @@ def find_x(instructions):
             reference_location = instruction[1]
             x_delta, y_delta = instruction[2]
 
-            var_left_x = Int(location + '_x')
-            var_left_y = Int(location + '_y')
-            var_right_x = Int(reference_location + '_x')
-            var_right_y = Int(reference_location + '_y')
+            var_left_x = Real(location + '_x')
+            var_left_y = Real(location + '_y')
+            var_right_x = Real(reference_location + '_x')
+            var_right_y = Real(reference_location + '_y')
 
             solver.add(var_left_x == (var_right_x + x_delta))
             solver.add(var_left_y == (var_right_y + y_delta))
         elif instruction_type == InstructionType.IS_BETWEEN:
             left_location, right_location = instruction[1:]
 
-            var_x = Int(location + '_x')
-            var_y = Int(location + '_y')
-            var_left_x = Int(left_location + '_x')
-            var_left_y = Int(left_location + '_y')
-            var_right_x = Int(right_location + '_x')
-            var_right_y = Int(right_location + '_y')
+            var_x = Real(location + '_x')
+            var_y = Real(location + '_y')
+            var_left_x = Real(left_location + '_x')
+            var_left_y = Real(left_location + '_y')
+            var_right_x = Real(right_location + '_x')
+            var_right_y = Real(right_location + '_y')
 
             solver.add(var_x == (var_left_x + var_right_x) / 2)
             solver.add(var_y == (var_left_y + var_right_y) / 2)
@@ -98,8 +98,11 @@ def find_x(instructions):
     assert solver.check() == z3.sat
     model = solver.model()
 
-    var_x = Int('X_x')
-    var_y = Int('X_y')
-    print(model.evaluate(var_x), model.evaluate(var_y))
+    var_x = Real('X_x')
+    var_y = Real('X_y')
+    #var_x = Real('SHOVEL_x')
+    #var_y = Real('SHOVEL_y')
+    return model.evaluate(var_x), model.evaluate(var_y)
 
-print(find_x(parse_instructions()))
+
+print('Solution (Part 2):', find_x(parse_instructions()))
