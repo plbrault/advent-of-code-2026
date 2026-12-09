@@ -35,20 +35,20 @@ def solve_part2():
         x = (d - 1) / 2
         return ceil(x)
 
-    def get_idx_within_step(step, pos):
-        return int(pos - step * (step + 1) / 2)
+    def get_offset_within_step(step, pos):
+        return int(pos - len(seed) - step * (step - 1) / 2)
 
     def get_previous_pos(pos):
         step = get_step(pos)
-        return int(len(seed) + 2 * step - step - 1 - 1 - get_idx_within_step(step, pos))
+        return 2 * step - get_offset_within_step(step, pos)
 
     def get_origin_pos(pos):
-        while pos >= len(seed):
+        while pos > len(seed):
             pos = get_previous_pos(pos)
         return pos
 
     password = ''.join([
-        seed[get_origin_pos(pos)]
+        seed[get_origin_pos(pos) - 1]
         for pos in range(password_start, password_start + password_length)
     ])
     return password
