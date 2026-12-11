@@ -20,7 +20,11 @@ CRYSTAL = '#'
 ROBOT = '@'
 SHELTER = 'S'
 
-class Solver(AStar):
+class Part1Solver(AStar):
+    """
+    A node is a tuple of (row, col).
+    """
+
     def __init__(self, map):
         self.map = map
         self.num_rows = len(map)
@@ -52,6 +56,47 @@ class Solver(AStar):
     def is_goal_reached(self, current, goal) -> bool:
         return current == goal
 
+class Part2Solver(AStar):
+    """
+    A node is a tuple of tuples of (row, col). The size of the node is the number of robots on the map.
+    """
+
+    def __init__(self, map):
+        self.map = map
+        self.num_rows = len(map)
+        self.num_cols = len(map[0])
+        self.distances_to_nearest_shelter = find_distances_to_nearest_shelter(map)
+
+    def neighbors(self, node):
+        neighbors = []
+
+        for row_delta, col_delta in [(-1, 0), (0, 1), (1, 0), (0, -1)]:
+            new_positions = []
+            for row, col in node:
+                new_row, new_col = row + row_delta, col + col_delta
+                if (
+                    new_row < 0 or new_row >= len(self.map) or new_col < 0 or new_col >= len(self.map[0])
+                ):
+                    new_positions.append((row, col))
+                elif self.map[new_row][new_col] in (PATH, SHELTER, ROBOT):
+                    new_positions.append((new_row, new_col))
+                else:
+                    new_positions.append((row, col))
+            neighbors.append(tuple(new_positions))
+        return tuple(neighbors)
+
+    def distance_between(self, n1, n2) -> float:
+        return 1
+
+    def heuristic_cost_estimate(self, current, goal):
+        return max(
+            self.distances_to_nearest_shelter[pos]
+            for pos in current
+        )
+
+    def is_goal_reached(self, current, goal) -> bool:
+        return all([pos in goal for pos in current])
+
 def find_on_map(map, searched_value):
     result = []
     for i, row in enumerate(map):
@@ -60,10 +105,35 @@ def find_on_map(map, searched_value):
                 result.append((i, j))
     return result
 
+def find_distances_to_nearest_shelter(map):
+    distances = {}
+    for shelter in find_on_map(map, SHELTER):
+        shelter_distances = {shelter: 0}
+        tiles_to_visit = [shelter]
+        while tiles_to_visit:
+            row, col = tiles_to_visit.pop(0)
+            for row_delta, col_delta in [(-1, 0), (0, 1), (1, 0), (0, -1)]:
+                neighbor = (row + row_delta, col + col_delta)
+                if (
+                    neighbor[0] < 0 or neighbor[0] >= len(map)
+                    or neighbor[1] < 0 or neighbor[1] >= len(map[0])
+                ):
+                    continue
+                if map[neighbor[0]][neighbor[1]] not in (PATH, SHELTER, ROBOT):
+                    continue
+                if neighbor in shelter_distances:
+                    continue
+                shelter_distances[neighbor] = shelter_distances[(row, col)] + 1
+                tiles_to_visit.append(neighbor)
+        for tile, distance in shelter_distances.items():
+            if tile not in distances or distance < distances[tile]:
+                distances[tile] = distance
+    return distances
+
 def solve_part1(maps):
     result = 1
     for map in maps:
-        solver = Solver(map)
+        solver = Part1Solver(map)
         robots = find_on_map(map, ROBOT)
         shelters = find_on_map(map, SHELTER)
 
@@ -85,6 +155,19 @@ def solve_part1(maps):
         result *= instruction_count
     return result
 
-MAPS = parse_maps()
+def solve_part2(maps):
+    result = 1
+    for map in maps:
+        solver = Part2Solver(map)
+        robots = find_on_map(map, ROBOT)
+        shelters = find_on_map(map, SHELTER)
 
-print('Solution (Part 1):', solve_part1(MAPS))
+        shortest_path = solver.astar(tuple(robots), tuple(shelters))
+        if not shortest_path:
+            raise ValueError('A region has no solution.')
+        instruction_count = len([node for node in shortest_path]) - 1
+        result *= instruction_count
+    return result
+
+print('Solution (Part 1):', solve_part1(parse_maps()))
+print('Solution (Part 2):', solve_part2(parse_maps()))
